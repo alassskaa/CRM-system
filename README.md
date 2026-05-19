@@ -45,6 +45,7 @@ cd CRM-system
 
 ### 3. Запустить PostgreSQL при помощи Docker
 
+Предварительно необходимо запустить Docker Desktop.
 
 ```bash
 docker compose up -d
