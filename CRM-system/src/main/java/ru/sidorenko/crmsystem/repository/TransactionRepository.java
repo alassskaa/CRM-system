@@ -4,8 +4,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import ru.sidorenko.crmsystem.entity.Seller;
 import ru.sidorenko.crmsystem.entity.Transaction;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -24,13 +26,28 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     List<Transaction> findBySellerId(@Param("sellerId") Long sellerId);
 
     @Query("""
-        SELECT t FROM Transaction t JOIN FETCH t.seller
-        WHERE t.seller.id = :sellerId
-        AND t.transactionDate BETWEEN :from AND :to
+        SELECT t.seller
+        FROM Transaction t
+        WHERE t.transactionDate BETWEEN :from AND :to
+        GROUP BY t.seller
+        ORDER BY SUM(t.amount) DESC
+        LIMIT 1
     """)
-    List<Transaction> findBySellerIdAndTransactionDateBetween(
-            @Param("sellerId") Long sellerId,
+    Optional<Seller> findMostProductiveSeller(
             @Param("from") LocalDateTime from,
             @Param("to") LocalDateTime to
+    );
+
+    @Query("""
+        SELECT t.seller
+        FROM Transaction t
+        WHERE t.transactionDate BETWEEN :from AND :to
+        GROUP BY t.seller
+        HAVING SUM(t.amount) < :threshold
+    """)
+    List<Seller> findSellersWithSumLessThan(
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to,
+            @Param("threshold") BigDecimal threshold
     );
 }

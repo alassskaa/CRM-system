@@ -1,8 +1,8 @@
 package ru.sidorenko.crmsystem.dto.transaction;
 
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import ru.sidorenko.crmsystem.entity.PaymentType;
 
 import java.math.BigDecimal;
@@ -12,7 +12,7 @@ public record TransactionCreateDto(
         Long sellerId,
 
         @NotNull(message = "Сумма обязательна")
-        @DecimalMin(value = "0.01", message = "Сумма должна быть больше нуля")
+        @Positive(message = "Сумма должна быть больше нуля")
         @Digits(integer = 17, fraction = 2, message = "Некорректный формат суммы")
         BigDecimal amount,
 

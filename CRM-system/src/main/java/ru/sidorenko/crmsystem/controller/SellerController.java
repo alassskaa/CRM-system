@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.sidorenko.crmsystem.dto.seller.SellerCreateDto;
 import ru.sidorenko.crmsystem.dto.seller.SellerResponseDto;
 import ru.sidorenko.crmsystem.dto.seller.SellerUpdateDto;
+import ru.sidorenko.crmsystem.dto.transaction.TransactionResponseDto;
 import ru.sidorenko.crmsystem.service.SellerService;
+import ru.sidorenko.crmsystem.service.TransactionService;
 
 import java.util.List;
 
@@ -25,6 +27,7 @@ import java.util.List;
 public class SellerController {
 
     private final SellerService sellerService;
+    private final TransactionService transactionService;
 
     @GetMapping
     public List<SellerResponseDto> getAll() {
@@ -52,5 +55,10 @@ public class SellerController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         sellerService.delete(id);
+    }
+
+    @GetMapping("/{id}/transactions")
+    public List<TransactionResponseDto> getSellerTransactions(@PathVariable Long id) {
+        return transactionService.findBySellerId(id);
     }
 }
